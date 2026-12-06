@@ -31,3 +31,15 @@ Status: not yet test-printed.
 - Lid: friction push-fit (no screws). Pull up on the small thumb tab at the Pro Micro end to open; press back on to close.
 - One-USB build: `openpuck_stacked_base_1usb.stl` (ESP32 end closed). `openpuck_stacked_base.stl` keeps both ESP32 USB-C ports open for flashing. The ESP32 is powered from the Pro Micro 5V.
 - Wiring and USB plan: see `docs/WIRING.md`
+
+## Pro Micro hold-down (rev 2)
+
+The Pro Micro now snaps in and is held on all sides by printed parts only:
+
+- 4 snap hooks (2 near the USB wall, 2 near the end stop). Each is a flat nose that overlaps the PCB edge by 0.45 mm, 0.15 mm above the board, on a 10.5 mm in-plane flex beam. Slits through the floor free each beam; it prints flat on the bed with no supports and flexes about 1% strain when the board snaps in.
+- Thin 1 mm side guides (0.15 mm per-side clearance) replace the old thick blocks. The old blocks overlapped the ESP32 header pins, so the ESP32 could not seat. Fixed in this revision.
+- X travel: USB wall and the end stop (0.3 mm total slop).
+
+Install: tilt the Pro Micro so the USB-C plug goes into the wall opening, then press the far end down until all four hooks click. To remove, push each hook beam outward with a fingernail or small screwdriver and lift.
+Tuning: `HOOK_OVER` (more grip), `HOOK_GAP` (rattle), `PM_CLR` (side play), all at the top of `openpuck_stacked_generator.py`.
+Note: the floor has four pairs of 0.8 mm slits under the Pro Micro (invisible once the board is in).
