@@ -19,7 +19,7 @@ USB_W        = 10.0
 PM_USB_H     = 5.6             # Pro Micro USB-C cutout height (from floor top)
 ESP_USB_H    = 4.4
 ESP_USB_YS   = (7.2, -4.7)
-WIRE_WIN_W, WIRE_WIN_H = 8.0, 2.6
+WIRE_WIN_W, WIRE_WIN_H = 0.0, 2.6   # side-wall wire windows; 0 = none (closed walls)
 RADIUS = 3.0
 ESP_USB_CUTOUTS = True        # False = single-USB build (only the Pro Micro port is open)
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -59,15 +59,13 @@ zc0 = pcb_top-0.6
 for yc in (ESP_USB_YS if ESP_USB_CUTOUTS else ()):                     # ESP32 USB-C x2
     cuts.append(B(L-WALL-0.5, L+1, yc-USB_W/2, yc+USB_W/2, zc0, zc0+ESP_USB_H))
 wx = WALL + pm_len + 8.0
-for sg in (+1,-1):                                                     # wire windows above ESP PCB
+for sg in ((+1,-1) if WIRE_WIN_W > 0 else ()):                                                     # wire windows above ESP PCB
     ya, yb = sorted((sg*(Wi/2-0.5), sg*(W/2+1)))
     cuts.append(B(wx-WIRE_WIN_W/2, wx+WIRE_WIN_W/2, ya, yb, pcb_top+0.9, pcb_top+0.9+WIRE_WIN_H))
 # lower wire window (-Y wall, under the ESP32, for Pro Micro -> ESP32 pin wires), cuts through the ledge too
 wl = WALL + pm_len + 14.0
-cuts.append(B(wl-WIRE_WIN_W/2, wl+WIRE_WIN_W/2, -(W/2+1), -(Wi/2-LEDGE_IN-0.5), FLOOR+3, FLOOR+3+5))
-for sg in (+1,-1):                                                     # pry notches at the lid seam (mid-length)
-    ya, yb = sorted((sg*(W/2-1.0), sg*(W/2+1)))
-    cuts.append(B(L/2-6, L/2+6, ya, yb, H_BASE-1.5, H_BASE+1))
+if WIRE_WIN_W > 0:
+    cuts.append(B(wl-WIRE_WIN_W/2, wl+WIRE_WIN_W/2, -(W/2+1), -(Wi/2-LEDGE_IN-0.5), FLOOR+3, FLOOR+3+5))
 base = D(base, *cuts)
 
 # ---------------- LID ----------------
@@ -81,9 +79,11 @@ for xs in ((x0,x0+LIP_T),(x1-LIP_T,x1)):
         lips.append(B(xs[0],xs[1],ya,yb,z0,z1))
 lid = U(lid,*lips)
 btn_x = (x_esp1-CLR) - np.array([33.0, 28.0]); btn_y = ESP_ROW_Y-7.9; led_y = ESP_ROW_Y-16.6
-holes = [(btn_x[0],btn_y,1.2),(btn_x[1],btn_y,1.2),((x_esp1-CLR)-17.6,led_y,2.0)]
-lid = D(lid, *[trimesh.creation.cylinder(radius=r,height=LID_T+LIP_D+2,sections=32,
-        transform=trimesh.transformations.translation_matrix([x,y,H_BASE])) for x,y,r in holes])
+holes = [((x_esp1-CLR)-17.6,led_y,2.0)]   # RGB LED recess only; 0.6 mm skin left so the lid has no hole (BOOT/RST via open lid)
+SKIN = 0.6
+lid = D(lid, *[trimesh.creation.cylinder(radius=r,height=LIP_D+LID_T-SKIN+1,sections=32,
+        transform=trimesh.transformations.translation_matrix([x,y,H_BASE-LIP_D-1+(LIP_D+LID_T-SKIN+1)/2])) for x,y,r in holes])
+lid = U(lid, B(-5.0, 1.0, -5, 5, H_BASE, H_BASE+LID_T))                 # thumb tab at the Pro Micro end
 lid_print = lid.copy()
 lid_print.apply_transform(trimesh.transformations.rotation_matrix(np.pi,[1,0,0]))
 lid_print.apply_translation([0,0,-lid_print.bounds[0][2]])
