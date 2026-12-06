@@ -29,5 +29,6 @@ Status: not yet test-printed.
 - Outer 68.5 x 33 x 22.7 mm (vs 105.7 long side-by-side)
 - Pro Micro (pins removed) lies on the floor at the left, USB-C out the left end; the ESP32-S3 (pins left on) rests on side ledges above it, so the Pro Micro tucks between the ESP32's pin rows; both ESP32 USB-C ports out the right end
 - Pro Micro -> ESP32 wiring: short wires up to the ESP32 pins; lower wire window in the -Y wall, upper windows in both walls
+- Lid: friction push-fit (no screws). Open by prying with a thumbnail or thin tool at the two small notches on the long sides, mid-length; press it back on to close.
 - One-USB build: `openpuck_stacked_base_1usb.stl` (ESP32 end closed). `openpuck_stacked_base.stl` keeps both ESP32 USB-C ports open for flashing. The ESP32 is powered from the Pro Micro 5V.
 - Wiring and USB plan: see `docs/WIRING.md`

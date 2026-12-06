@@ -65,6 +65,9 @@ for sg in (+1,-1):                                                     # wire wi
 # lower wire window (-Y wall, under the ESP32, for Pro Micro -> ESP32 pin wires), cuts through the ledge too
 wl = WALL + pm_len + 14.0
 cuts.append(B(wl-WIRE_WIN_W/2, wl+WIRE_WIN_W/2, -(W/2+1), -(Wi/2-LEDGE_IN-0.5), FLOOR+3, FLOOR+3+5))
+for sg in (+1,-1):                                                     # pry notches at the lid seam (mid-length)
+    ya, yb = sorted((sg*(W/2-1.0), sg*(W/2+1)))
+    cuts.append(B(L/2-6, L/2+6, ya, yb, H_BASE-1.5, H_BASE+1))
 base = D(base, *cuts)
 
 # ---------------- LID ----------------
